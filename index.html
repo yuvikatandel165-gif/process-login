@@ -1,0 +1,73 @@
+<?php
+session_start();
+
+// Check session or cookie
+if(!isset($_SESSION['user']) && !isset($_COOKIE['user']))
+{
+header("Location: login.php");
+exit();
+}
+?>
+
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Welcome <?php
+echo isset($_SESSION['user']) ? $_SESSION['user'] : $_COOKIE ['user'];
+?> 👋</h2>
+
+<a href="logout.php">Logout</a>
+</body> 
+</html>
+
+<!DOCTYPE html> 
+<html>
+<head>
+<title>Login</title>
+</head>
+<body>
+<h2>User Login</h2>
+<form action="process_login.php" method="post">
+Username: <input type="text" name="username" required><br><br>
+Password: <input type="password" name="password" required><br><br>
+<input type="checkbox" name="remember"> Remember Me<br><br>
+<input type="submit" value="Login">
+</form>
+</body>
+</html>
+
+<?php
+session_start();
+
+$username = $_POST['username'];
+$password = $_POST['password'];
+
+// Example static user (normally from database) 
+$valid_user = "yuvika";
+$valid_pass = "xxxx";
+
+if($username == $valid_user && $password == $valid_pass)
+{
+// Create session
+$_SESSION['user'] = $username;
+
+// Create cookie if remember checked 
+if(isset($_POST['remember']))
+{
+setcookie("user", $username, time()+3600); // 1 hour
+}
+header("Location: dashboard.php");
+}else
+{echo "Invalid Username or Password";}
+?>
+
+<?php
+session_start();
+session_destroy();
+
+// delete cookie
+setcookie("user","",time()-3600);
+header("Location: login.php");
+?>
+
